@@ -9,7 +9,7 @@ not.
 
 | Skill | Say | What it does |
 |---|---|---|
-| `full-send` | "full send" | Takes a change to a merged PR with nobody watching: proves it, reviews it, files it, babysits it, merges it. |
+| `full-send` | "full send" | Takes a change to a merged PR with nobody watching: proves it, files it, babysits it through CI and review bots, merges it. |
 | `full-stop` | "full stop" | Same as `full-send`, but stops when the PR is ready for you to merge. |
 | `council` | "council" | Gets review from three models from different providers, and loops until they agree. |
 | `sol-loop` | "sol loop" | Reviews a change with GPT Sol in a loop until both agents agree. |
@@ -22,9 +22,9 @@ not.
 
 Some skills call others. Install the ones they need too:
 
-- `full-send` uses `sol-loop`, `file-pr`, and `babysit-pr`.
-- `full-stop` uses `full-send`.
+- `full-send` and `full-stop` use `babysit-pr`.
 - `takeover` uses `modernize`, `file-pr`, `babysit-pr`, and `leaving-pr-comments`.
+- `file-pr` uses `babysit-pr` when you also ask it to babysit.
 - `file-pr`, `babysit-pr`, `modernize`, and `catch-up` use `leaving-pr-comments`.
 
 ## Install

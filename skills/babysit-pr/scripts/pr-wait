@@ -11,8 +11,9 @@ Progress and errors that do not end the run go to stderr.
 --until
   green       required checks passed on the current head (every CI check when
               the base branch requires none)
-  ready      green, Greptile or Macroscope reviewed the current head, and no
-              review thread is unresolved (default)
+  ready       green, Greptile, Macroscope, or Devin reviewed the current head,
+              Devin reviewed the current head if it reviewed this PR before,
+              and no review thread is unresolved (default)
   any-change  stop after the first poll that prints an event
 
 Exit codes
@@ -27,8 +28,8 @@ Events
   - all checks finished on the head (one summary line)
   - a new comment, review, thread, or thread reply from someone other than the
     PR author or the gh user
-  - Greptile, Macroscope, or CodeRabbit finished on the head, or a Greptile or
-    Macroscope summary changed after that
+  - Greptile, Macroscope, Devin, or CodeRabbit finished on the head, or a
+    Greptile or Macroscope summary changed after that
   - the base branch moved and the new commits touch files in this PR
   - merge state became BEHIND or DIRTY
   - the PR merged or closed
@@ -59,7 +60,9 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, NoReturn
 
-GATING_BOTS = ("greptile", "macroscope")
+GATING_BOTS = ("greptile", "macroscope", "devin")
+# Once one of these has reviewed a PR, `ready` waits for it on every new head.
+REQUIRED_BOTS = ("devin",)
 ADVISORY_BOTS = ("coderabbit",)
 # CI and deploy bots report through checks. Their PR comments are status reports.
 STATUS_BOTS = ("github-actions", "vercel", "netlify", "railway", "cloudflare")
@@ -166,7 +169,7 @@ def snippet(body: str, limit: int = 100) -> str:
 def verdict(body: str) -> str:
     """The verdict line of a bot summary (Macroscope, Greptile), if it has one."""
     for line in plain(body).splitlines():
-        if re.search(r"verdict|confidence score", line, re.IGNORECASE):
+        if re.search(r"verdict|confidence score|devin review", line, re.IGNORECASE):
             return snippet(line.replace("*", ""), 80)
     return ""
 
@@ -417,6 +420,7 @@ class Watcher:
         # summary names the head.
         bot_status: dict[str, str] = {}
         reviewed: list[str] = []
+        waiting: list[str] = []
         for bot in GATING_BOTS + ADVISORY_BOTS:
             own_checks = {name: c for name, c in checks.items() if bot_name(name) == bot}
             summaries = [c for c in comments if bot_name(who(c)[0]) == bot]
@@ -427,6 +431,8 @@ class Watcher:
             else:
                 done = on_head or any(short in s["body"] for s in summaries)
             seen = bool(own_checks or summaries or own_reviews)
+            if bot in REQUIRED_BOTS and own_reviews and not done:
+                waiting.append(bot)
             if bot in ADVISORY_BOTS and own_checks:
                 desc = next(iter(own_checks.values()))
                 bot_status[bot] = f"{bot} {desc['description'] or desc['bucket']} (advisory)"
@@ -438,8 +444,9 @@ class Watcher:
                 if bot in GATING_BOTS:
                     reviewed.append(bot)
                 failed = [name for name, c in own_checks.items() if c["bucket"] in FAILED]
+                head_reviews = [r["body"] for r in own_reviews if (r.get("commit") or {}).get("oid") == head]
                 detail = "; ".join(filter(None, [
-                    next((v for v in map(verdict, (s["body"] for s in summaries)) if v), ""),
+                    next((v for v in map(verdict, [s["body"] for s in summaries] + head_reviews[::-1]) if v), ""),
                     f"failed: {', '.join(failed)}" if failed else "",
                 ]))
                 tag = " (advisory, not waited on)" if bot in ADVISORY_BOTS else ""
@@ -486,7 +493,7 @@ class Watcher:
             if self.required
             else "",
             ", ".join(bot_status[b] for b in GATING_BOTS + ADVISORY_BOTS if b in bot_status)
-            or "no Greptile or Macroscope yet",
+            or "no Greptile, Macroscope, or Devin yet",
             f"{len(unresolved)} unresolved threads",
             f"merge state {merge_state}",
         ]
@@ -503,8 +510,9 @@ class Watcher:
             if green and self.until == "green":
                 self.reported.add(checks_key)
                 self.finish(0, [f"green on {short}: {summary}{self.behind(base, base_oid, head)}"])
-            # ready waits for Greptile or Macroscope, never for CodeRabbit.
-            if green and reviewed:
+            # ready waits for Greptile, Macroscope, or Devin, never for CodeRabbit,
+            # and for Devin on this head once it has reviewed the PR.
+            if green and reviewed and not waiting:
                 if unresolved:
                     self.finish(1, [f"blocked by {len(unresolved)} unresolved threads on {short}: {' '.join(unresolved)}"])
                 if merge_state == "BEHIND":
