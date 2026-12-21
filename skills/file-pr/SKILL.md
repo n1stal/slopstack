@@ -11,7 +11,7 @@ contents match the goal.
 
 PR titles usually become commit messages, so follow the repository's title
 conventions. Look at recently merged PRs and Git history for examples. Prefer a
-concise, human-readable title that explains why the change matters:
+concise, human-readable title that says who benefits and what improves.
 
 BAD
 
@@ -21,9 +21,32 @@ GOOD
 
 > ✅ perf(server): cut websocket frame size by 70%+ with gzipping
 
-Open the description with a simple explanation of the problem based on the
-user's original prompt, then briefly explain the solution. Do not lead with an
-implementation inventory:
+Open the description with a side-by-side **Before / After** table. For a visible
+change, capture real screenshots of the same scenario on the base and PR
+branches, and check them for private details. Put them where the repository's
+own instructions (`AGENTS.md`, `CLAUDE.md`, contributing docs) say, such as a
+`pr-assets` branch embedded in a PR comment. Without such instructions, upload
+them as GitHub user attachments if you can, or push them to a separate
+`pr-assets/<branch>` branch and embed those links. If this machine cannot run
+the app (no simulator, device, or browser), get the captures from a linked
+machine that can before filing. If you still cannot get them, say so at the
+top of the description and in your report; never leave them out silently.
+For a nonvisual change, compare measured numbers with units under the same
+conditions. Never invent results.
+
+Follow with a compact summary table. Keep each answer to one line.
+
+| | Summary |
+| --- | --- |
+| Impact | Who benefits and how many, if known |
+| Change | What improves for them |
+| Risk | Main regression risk and any mitigation |
+| Tests | What you ran and the result |
+
+Put the full write-up inside `<details>` with `<summary>Details</summary>`.
+Leave a blank line after the summary and before `</details>` so GitHub renders
+the Markdown. Start with the problem from the user's original prompt, then
+briefly explain the solution. Skip the implementation inventory.
 
 BAD
 
@@ -33,13 +56,13 @@ GOOD
 
 > ✅ My "new worktree" default was ignored when starting new threads on existing worktrees. Super unintuitive. Now your preferences always apply.
 
-Include a brief Verification section stating how you proved the change (repro
-command output, temporary test run before cleanup, scenario run, or
+Inside the fold, include a brief Verification section stating how you proved
+the change (repro command output, temporary test run before cleanup, scenario run, or
 before/after captures). When no permanent test cleared the repo's bar, write
 `Tests kept: none` and show the proof instead.
 
-End the description with the model name and harness that made the changes, for
-example `Created with <model> in <harness>.` Include subagent models that wrote
+After `</details>`, credit the model and harness at the end of the description,
+for example `Created with <model> in <harness>.` Include subagent models that wrote
 part of the change. Use the human-readable model name reported by the harness,
 runtime info, or model catalog rather than a raw slug. Treat models reported by
 the harness as public by default; do not omit or replace a known model name
