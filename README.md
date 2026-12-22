@@ -9,11 +9,11 @@ not.
 
 | Skill | Say | What it does |
 |---|---|---|
-| `full-send` | "full send" | Takes a change to a merged PR with nobody watching: proves it, files it, babysits it through CI and review bots, merges it. |
-| `full-stop` | "full stop" | Same as `full-send`, but stops when the PR is ready for you to merge. |
+| `full-send` | "full send" | Takes a change live with nobody watching: proves it, ships it by direct push or PR, and checks the deploy. |
+| `full-stop` | "full stop" | Takes a change to a PR that is ready for you to merge, and never merges it. |
 | `council` | "council" | Gets review from three models from different providers, and loops until they agree. |
 | `sol-loop` | "sol loop" | Reviews a change with GPT Sol in a loop until both agents agree. |
-| `file-pr` | "file a PR" | Files a short PR that leads with the problem, not an inventory of changes. |
+| `file-pr` | "file a PR" | Files a PR with a clear title and 2-3 sentences, not an inventory of changes. |
 | `takeover` | "take over" | Finishes someone else's PR, branch, or agent thread, and keeps their credit. |
 | `babysit-pr` | "babysit" | Watches a PR through CI and review bots, and fixes the real findings. |
 | `modernize` | "modernize" | Rebases an old PR and decides if it should still exist. |

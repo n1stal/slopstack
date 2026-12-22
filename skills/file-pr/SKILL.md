@@ -6,12 +6,11 @@ description: File a concise pull request. Use when the user asks to file, open, 
 # File PR
 
 Before filing, check whether a PR for this branch already exists. Review the
-diff locally against the base branch (usually `origin/main`) to make sure its
-contents match the goal.
+diff against the base branch (usually `origin/main`) to make sure its contents
+match the goal.
 
-PR titles usually become commit messages, so follow the repository's title
-conventions. Look at recently merged PRs and Git history for examples. Prefer a
-concise, human-readable title that says who benefits and what improves.
+**Title:** follow the repository's conventions. Say who benefits and what
+improves.
 
 BAD
 
@@ -21,62 +20,24 @@ GOOD
 
 > ✅ perf(server): cut websocket frame size by 70%+ with gzipping
 
-Open the description with a side-by-side **Before / After** table. For a visible
-change, capture real screenshots of the same scenario on the base and PR
-branches, and check them for private details. Put them where the repository's
-own instructions (`AGENTS.md`, `CLAUDE.md`, contributing docs) say, such as a
-`pr-assets` branch embedded in a PR comment. Without such instructions, upload
-them as GitHub user attachments if you can, or push them to a separate
-`pr-assets/<branch>` branch and embed those links. If this machine cannot run
-the app (no simulator, device, or browser), get the captures from a linked
-machine that can before filing. If you still cannot get them, say so at the
-top of the description and in your report; never leave them out silently.
-For a nonvisual change, compare measured numbers with units under the same
-conditions. Never invent results.
-
-Follow with a compact summary table. Keep each answer to one line.
-
-| | Summary |
-| --- | --- |
-| Impact | Who benefits and how many, if known |
-| Change | What improves for them |
-| Risk | Main regression risk and any mitigation |
-| Tests | What you ran and the result |
-
-Put the full write-up inside `<details>` with `<summary>Details</summary>`.
-Leave a blank line after the summary and before `</details>` so GitHub renders
-the Markdown. Start with the problem from the user's original prompt, then
-briefly explain the solution. Skip the implementation inventory.
-
-BAD
-
-> ❌ Removed implicit workspace carry-over from every "new thread" entry point (cmd+n / cmd+shift+o, sidebar v1/v2 buttons, command palette). New threads inherit only the project from context; branch, worktree, and env mode always come from the configured defaults. Deleted buildContextualThreadOptions, startNewThreadInProjectFromContext, and the v1 sidebar's seed-context machinery.
+**Description:** 2-3 sentences. Say what was wrong, what is better now, and how
+you checked it. Name a real risk if there is one. No tables, no
+implementation inventory, no collapsed details. Add screenshots only if the
+user asks or the repository requires them. If the repository has its own PR
+template or rules, follow those instead.
 
 GOOD
 
-> ✅ My "new worktree" default was ignored when starting new threads on existing worktrees. Super unintuitive. Now your preferences always apply.
+> ✅ My "new worktree" default was ignored when starting new threads on existing worktrees. Now your preferences always apply. Checked by starting threads from the sidebar and with cmd+n.
 
-Inside the fold, include a brief Verification section stating how you proved
-the change (repro command output, temporary test run before cleanup, scenario run, or
-before/after captures). When no permanent test cleared the repo's bar, write
-`Tests kept: none` and show the proof instead.
+End with `Created with <model> in <harness>.`, using the model name the harness
+reports. If it does not report one, name only the harness.
 
-After `</details>`, credit the model and harness at the end of the description,
-for example `Created with <model> in <harness>.` Include subagent models that wrote
-part of the change. Use the human-readable model name reported by the harness,
-runtime info, or model catalog rather than a raw slug. Treat models reported by
-the harness as public by default; do not omit or replace a known model name
-because it is newer than your training cutoff or unfamiliar. Use the harness
-name alone only when the harness does not expose a model identity, and never
-substitute another model's name.
+Check the title and description for secrets and private details. Open a real PR
+rather than a draft. If `gh pr create` fails because the GraphQL rate limit is
+used up, use REST:
+`gh api repos/<owner>/<repo>/pulls -f title=... -f head=... -f base=... -F body=@<file>`.
 
-Before submission, check the title, description, quotes, and attachments for
-secrets and private details.
-
-Open a real PR rather than a draft so review bots run. If `gh pr create` fails
-because the GraphQL rate limit is used up, open it through REST with
-`gh api repos/<owner>/<repo>/pulls -f title=... -f head=... -f base=... -F body=@<file>`. If the user also asked
-to babysit it, continue with the `babysit-pr` skill.
-
-Do not post a follow-up PR comment unless it serves the user's request. When a
-comment is needed, use the `leaving-pr-comments` skill.
+If the user also asked to babysit it, continue with `babysit-pr`. Do not post a
+follow-up comment unless it serves the user's request. When one is needed, use
+`leaving-pr-comments`.

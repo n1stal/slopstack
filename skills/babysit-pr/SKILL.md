@@ -31,8 +31,8 @@ when GraphQL is low.
   Macroscope findings.
 - CodeRabbit is advisory: fix real bugs it catches, but never wait for it or
   hold a merge on it.
-- Devin Review gates: once it has reviewed the PR, wait for its review of
-  every new head, and address every Devin thread before calling the PR ready
+- Devin Review does not gate: never wait for a review. When it has left
+  comments, address every Devin thread before calling the PR ready
   or done. It is just another reviewer, so addressing a finding can mean
   dismissing it with a written reason instead of changing code. Ignore Devin's
   PR-monitoring status comment.
