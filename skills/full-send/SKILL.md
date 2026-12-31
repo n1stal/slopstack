@@ -45,8 +45,8 @@ not replace that yes.
 4. **Check it's live:** Wait for CI and the deploy, then confirm the change
    works where people use it. If it broke something, revert first and fix
    second. If you cannot reach the live app, say so.
-5. **Report:** Share the commit or PR, the proof, whether it is live, and
-   decisions made.
+5. **Report:** Start with `Live` or `Not live` and a link the user can open.
+   Then the commit or PR, the proof, and decisions made.
 
 ## Gate
 
